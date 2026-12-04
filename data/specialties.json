@@ -1,0 +1,222 @@
+[
+  {
+    "id": "cardiology",
+    "group": "internal",
+    "name": "循環器",
+    "en": "Cardiology",
+    "icon": "♥",
+    "desc": "胸痛・動悸・心雑音に対し、心電図・心エコー・血培から緊急度と原因を見抜く",
+    "badgeClass": "bg-rose-50 text-rose-700 border-rose-200",
+    "iconBg": "bg-rose-100 text-rose-700",
+    "barClass": "bg-rose-600"
+  },
+  {
+    "id": "pulmonology",
+    "group": "internal",
+    "name": "呼吸器",
+    "en": "Pulmonology",
+    "icon": "🫁",
+    "desc": "呼吸音・胸部X線・重症度スコアから肺炎や気胸など呼吸器の危機を判断する",
+    "badgeClass": "bg-sky-50 text-sky-700 border-sky-200",
+    "iconBg": "bg-sky-100 text-sky-700",
+    "barClass": "bg-sky-600"
+  },
+  {
+    "id": "gastroenterology",
+    "group": "internal",
+    "name": "消化器",
+    "en": "Gastroenterology",
+    "icon": "🩺",
+    "desc": "腹痛・黄疸・吐下血に対し、CT・エコー・内視鏡から緊急処置を決断する",
+    "badgeClass": "bg-amber-50 text-amber-800 border-amber-200",
+    "iconBg": "bg-amber-100 text-amber-800",
+    "barClass": "bg-amber-600"
+  },
+  {
+    "id": "neurology",
+    "group": "surgical",
+    "name": "神経",
+    "en": "Neurology & Neurosurgery",
+    "icon": "🧠",
+    "desc": "突然の頭痛・頭部外傷・脱力に対し、脳神経内科・脳外科の両面から迅速に鑑別する",
+    "badgeClass": "bg-indigo-50 text-indigo-700 border-indigo-200",
+    "iconBg": "bg-indigo-100 text-indigo-700",
+    "barClass": "bg-indigo-600"
+  },
+  {
+    "id": "nephro_uro",
+    "group": "internal",
+    "name": "腎・泌尿器",
+    "en": "Nephrology & Urology",
+    "icon": "💧",
+    "desc": "浮腫・血尿・尿閉・側腹部痛を尿検査と画像から糸球体・尿路疾患へ迫る",
+    "badgeClass": "bg-cyan-50 text-cyan-800 border-cyan-200",
+    "iconBg": "bg-cyan-100 text-cyan-800",
+    "barClass": "bg-cyan-600"
+  },
+  {
+    "id": "endocrinology",
+    "group": "internal",
+    "name": "内分泌・代謝",
+    "en": "Endocrinology & Metabolism",
+    "icon": "🦋",
+    "desc": "動悸・発作性高血圧・電解質異常からホルモン異常と緊急内分泌疾患を診断する",
+    "badgeClass": "bg-purple-50 text-purple-700 border-purple-200",
+    "iconBg": "bg-purple-100 text-purple-700",
+    "barClass": "bg-purple-600"
+  },
+  {
+    "id": "hematology",
+    "group": "internal",
+    "name": "血液",
+    "en": "Hematology",
+    "icon": "🩸",
+    "desc": "貧血・骨痛・出血傾向から末梢血塗抹・骨髄所見を読み解き治療へ繋ぐ",
+    "badgeClass": "bg-red-50 text-red-700 border-red-200",
+    "iconBg": "bg-red-100 text-red-700",
+    "barClass": "bg-red-600"
+  },
+  {
+    "id": "rheum_allergy",
+    "group": "internal",
+    "name": "膠原病・アレルギー",
+    "en": "Rheumatology & Allergy",
+    "icon": "🛡️",
+    "desc": "多関節痛・皮疹・不明熱から自己抗体・補体・臓器障害を評価する",
+    "badgeClass": "bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200",
+    "iconBg": "bg-fuchsia-100 text-fuchsia-700",
+    "barClass": "bg-fuchsia-600"
+  },
+  {
+    "id": "infectious",
+    "group": "internal",
+    "name": "感染症",
+    "en": "Infectious Diseases",
+    "icon": "🦠",
+    "desc": "発熱・敗血症・隔離判断まで、起炎菌同定と適正抗菌薬・感染対策を実践する",
+    "badgeClass": "bg-emerald-50 text-emerald-700 border-emerald-200",
+    "iconBg": "bg-emerald-100 text-emerald-700",
+    "barClass": "bg-emerald-600"
+  },
+  {
+    "id": "pediatrics",
+    "group": "acute_primary",
+    "name": "小児科",
+    "en": "Pediatrics",
+    "icon": "👶",
+    "desc": "乳幼児の発熱・間欠的啼泣・血便など小児特有の緊急サインを見逃さない",
+    "badgeClass": "bg-orange-50 text-orange-700 border-orange-200",
+    "iconBg": "bg-orange-100 text-orange-700",
+    "barClass": "bg-orange-500"
+  },
+  {
+    "id": "obgyn",
+    "group": "surgical",
+    "name": "産婦人科",
+    "en": "OB/GYN",
+    "icon": "🌸",
+    "desc": "急性下腹部痛・無月経・性器出血から妊娠関連緊急症や卵巣腫瘍を鑑別する",
+    "badgeClass": "bg-pink-50 text-pink-700 border-pink-200",
+    "iconBg": "bg-pink-100 text-pink-700",
+    "barClass": "bg-pink-600"
+  },
+  {
+    "id": "orthopedics",
+    "group": "surgical",
+    "name": "整形外科",
+    "en": "Orthopedics",
+    "icon": "🦴",
+    "desc": "転倒・腰痛・神経脱落所見から骨折分類や手術適応・保存療法を選択する",
+    "badgeClass": "bg-stone-100 text-stone-700 border-stone-300",
+    "iconBg": "bg-stone-200 text-stone-700",
+    "barClass": "bg-stone-600"
+  },
+  {
+    "id": "dermatology",
+    "group": "surgical",
+    "name": "皮膚科",
+    "en": "Dermatology",
+    "icon": "🩹",
+    "desc": "水疱・紅斑・分布パターンから皮膚救急や感染症を視覚的に見極める",
+    "badgeClass": "bg-yellow-50 text-yellow-800 border-yellow-200",
+    "iconBg": "bg-yellow-100 text-yellow-800",
+    "barClass": "bg-yellow-600"
+  },
+  {
+    "id": "ophthalmology",
+    "group": "surgical",
+    "name": "眼科",
+    "en": "Ophthalmology",
+    "icon": "👁️",
+    "desc": "急激な視力低下・眼痛・視野欠損に対し失明を防ぐ緊急眼科処置を判断する",
+    "badgeClass": "bg-blue-50 text-blue-700 border-blue-200",
+    "iconBg": "bg-blue-100 text-blue-700",
+    "barClass": "bg-blue-600"
+  },
+  {
+    "id": "ent",
+    "group": "surgical",
+    "name": "耳鼻咽喉科",
+    "en": "ENT",
+    "icon": "👂",
+    "desc": "めまい・顔面神経麻痺・難聴から末梢性・中枢性疾患と耳鼻科救急を鑑別する",
+    "badgeClass": "bg-violet-50 text-violet-700 border-violet-200",
+    "iconBg": "bg-violet-100 text-violet-700",
+    "barClass": "bg-violet-600"
+  },
+  {
+    "id": "emergency",
+    "group": "acute_primary",
+    "name": "救急",
+    "en": "Emergency Medicine",
+    "icon": "🚑",
+    "desc": "ショック・外傷・DKA・肺塞栓など秒〜分単位の蘇生と初期診療を徹底する",
+    "badgeClass": "bg-rose-50 text-rose-800 border-rose-300",
+    "iconBg": "bg-rose-100 text-rose-800",
+    "barClass": "bg-rose-700"
+  },
+  {
+    "id": "general_med",
+    "group": "acute_primary",
+    "name": "総合診療",
+    "en": "General Medicine",
+    "icon": "🧭",
+    "desc": "原因不明の腹痛・薬剤性障害・多臓器症状を丁寧な病歴聴取と統合力で解き明かす",
+    "badgeClass": "bg-teal-50 text-teal-800 border-teal-200",
+    "iconBg": "bg-teal-100 text-teal-800",
+    "barClass": "bg-teal-700"
+  },
+  {
+    "id": "anesthesiology",
+    "group": "acute_primary",
+    "name": "麻酔科",
+    "en": "Anesthesiology",
+    "icon": "💉",
+    "desc": "周術期の気道・呼吸・循環管理、麻酔合併症、がん性疼痛・緩和医療を実践する",
+    "badgeClass": "bg-slate-100 text-slate-800 border-slate-300",
+    "iconBg": "bg-slate-200 text-slate-800",
+    "barClass": "bg-slate-700"
+  },
+  {
+    "id": "psychiatry",
+    "group": "internal",
+    "name": "精神科",
+    "en": "Psychiatry",
+    "icon": "🧩",
+    "desc": "不眠・抑うつ・幻覚妄想・せん妄に対し、精神症状の評価と薬物・心理社会的治療を選択する",
+    "badgeClass": "bg-violet-50 text-violet-700 border-violet-200",
+    "iconBg": "bg-violet-100 text-violet-700",
+    "barClass": "bg-violet-600"
+  },
+  {
+    "id": "radiology",
+    "group": "acute_primary",
+    "name": "放射線科",
+    "en": "Radiology",
+    "icon": "🩻",
+    "desc": "CT・MRI・核医学・IVR・放射線治療の適応と被ばく管理・画像読影を実践する",
+    "badgeClass": "bg-slate-100 text-slate-700 border-slate-300",
+    "iconBg": "bg-slate-200 text-slate-700",
+    "barClass": "bg-slate-600"
+  }
+]
