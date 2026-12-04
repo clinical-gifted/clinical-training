@@ -1,0 +1,1977 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>clinical-training｜臨床推論・実践10ステップ演習（全830症例）</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      line-height: 1.65;
+    }
+    .pacs-viewer {
+      background: #0b1120;
+    }
+    .ecg-paper {
+      background-color: #fff5f5;
+      background-image:
+        linear-gradient(to right, rgba(239, 68, 68, 0.14) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(239, 68, 68, 0.14) 1px, transparent 1px),
+        linear-gradient(to right, rgba(239, 68, 68, 0.28) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(239, 68, 68, 0.28) 1px, transparent 1px);
+      background-size: 10px 10px, 10px 10px, 50px 50px, 50px 50px;
+    }
+    .fade-in {
+      animation: fadeIn 0.22s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-30 bg-white border-b border-slate-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <button id="nav-home-btn" type="button" class="flex items-center gap-3 text-left group focus:outline-none">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-600 to-teal-800 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+          C
+        </div>
+        <div>
+          <div class="font-bold text-slate-900 leading-tight text-base sm:text-lg tracking-tight">clinical-training</div>
+          <div class="text-[11px] text-slate-500 leading-tight hidden sm:block">問診・検査・鑑別・治療を辿る臨床推論</div>
+        </div>
+      </button>
+
+      <nav class="flex items-center gap-1.5 sm:gap-2">
+        <button id="btn-open-backup" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">
+          履歴の保存・復元
+        </button>
+        <button id="btn-open-privacy" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">
+          公開と法的配慮
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main id="app-root" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <!-- Rendered dynamically -->
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 bg-white mt-12">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-slate-500">
+      <div>
+        本サイトは医学教育・臨床推論の学習を目的としています。実際の診療・診断・治療の判断には使用しないでください。
+      </div>
+      <div class="flex items-center gap-2 shrink-0 text-emerald-700 font-medium">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        学習履歴はブラウザ内保存（正答率集計は匿名%のみ・個人情報ゼロ）
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Image Lightbox Modal -->
+  <div id="lightbox-modal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="max-w-4xl w-full bg-slate-900 rounded-2xl border border-slate-700 overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between text-white">
+        <div id="lightbox-title" class="text-sm font-semibold">画像拡大表示</div>
+        <button id="lightbox-close" type="button" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200">
+          閉じる
+        </button>
+      </div>
+      <div class="p-4 flex items-center justify-center bg-black max-h-[75vh] overflow-auto">
+        <img id="lightbox-img" src="" alt="拡大医療画像" class="max-w-full max-h-[70vh] object-contain rounded" />
+      </div>
+      <div id="lightbox-caption" class="px-4 py-3 text-xs text-slate-300 bg-slate-900 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2"></div>
+    </div>
+  </div>
+
+  <!-- General Modal -->
+  <div id="info-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="max-w-2xl w-full bg-white rounded-2xl shadow-2xl border border-slate-200 max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h2 id="info-modal-title" class="text-base sm:text-lg font-bold text-slate-900">情報</h2>
+        <button id="info-modal-close" type="button" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-800 flex items-center justify-center font-bold">
+          ✕
+        </button>
+      </div>
+      <div id="info-modal-body" class="p-6 overflow-y-auto text-sm text-slate-700 space-y-4"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CLINICAL PHASES & SPECIALTY DEFINITIONS
+    // =========================================================================
+    const CLINICAL_PHASES = [
+      { id: 'history',   label: '問診' },
+      { id: 'physical',  label: '身体診察' },
+      { id: 'order',     label: '検査選択' },
+      { id: 'results',   label: '検査結果・画像' },
+      { id: 'diff',      label: '鑑別診断' },
+      { id: 'diagnosis', label: '確定診断' },
+      { id: 'treatment', label: '治療・処置' }
+    ];
+
+    let SPECIALTIES = [];
+
+    // =========================================================================
+    // 2. CASE DATABASE (SAMPLE FOUNDATION — READY FOR CASE EXPANSION)
+    // =========================================================================
+    // 各ステップに phaseId ('history'|'physical'|'order'|'results'|'diff'|'diagnosis'|'treatment') を付与し、
+    // 問診・診察・検査選択・結果読影・鑑別・確定診断・治療を細かく段階的に考えられる構成にしています。
+    // 画像は次フェーズの症例集めにて、ガイドライン・医学サイト・画像診断まとめ等の実画像URL＋出典を紐付けます。
+    let CASE_DATABASE = [];
+
+    // =========================================================================
+    // 3. PERSISTENCE LAYER (PRIVACY-SAFE LOCALSTORAGE WITH MEMORY FALLBACK)
+    // =========================================================================
+    const STORAGE_KEY = 'clinisim_v1_history';
+
+    function createEmptyHistory() {
+      return {
+        version: 1,
+        attempts: [],
+        solvedCases: {},
+        wrongSteps: []
+      };
+    }
+
+    let memoryFallbackHistory = createEmptyHistory();
+
+    function loadHistory() {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createEmptyHistory();
+        const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed?.attempts)) parsed.attempts.forEach(a => { if (a.specialtyId === 'obstetrics') a.specialtyId = 'obgyn'; });
+          if (Array.isArray(parsed?.wrongSteps)) parsed.wrongSteps.forEach(w => { if (w.specialtyId === 'obstetrics') w.specialtyId = 'obgyn'; });
+        if (!parsed || typeof parsed !== 'object') return createEmptyHistory();
+        return {
+          version: 1,
+          attempts: Array.isArray(parsed.attempts) ? parsed.attempts : [],
+          solvedCases: parsed.solvedCases && typeof parsed.solvedCases === 'object' ? parsed.solvedCases : {},
+          wrongSteps: Array.isArray(parsed.wrongSteps) ? parsed.wrongSteps : []
+        };
+      } catch (e) {
+        return memoryFallbackHistory;
+      }
+    }
+
+    function saveHistory(historyObj) {
+      memoryFallbackHistory = historyObj;
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(historyObj));
+      } catch (e) {
+        // Fallback silently
+      }
+    }
+
+    // =========================================================================
+    // 4. APPLICATION STATE
+    // =========================================================================
+    const state = {
+      view: 'home', // 'home' | 'specialty' | 'case' | 'review' | 'wrong_drill'
+      activeSpecialtyId: null,
+      activeCaseId: null,
+      currentStepIdx: 0,
+      sessionAnswers: {},
+      homeTab: 'history',
+      homeCategoryFilter: 'all',
+      specialtyTab: 'solved',
+      exerciseMode: 'choices', // 'choices' | 'no_choices'
+      noChoiceRevealed: {}, // { [key]: true }
+      wrongDrillQueue: [], // [{ caseId, stepIdx, specialtyId }]
+      wrongDrillIdx: 0,
+      wrongDrillAnswers: {}, // { [idx]: { isCorrect } }
+      wrongDrillReturnView: 'home',
+      revealedFindings: {},
+      shuffledChoiceOrders: {},
+      revealedFullExplanations: {},
+      globalStepStats: {},
+      history: loadHistory()
+    };
+
+    // =========================================================================
+    // 4.5. V7 CORE FEATURES: CHOICE SHUFFLE, ANTI-SPOILER, ANONYMOUS ACCURACY %
+    // =========================================================================
+    // 任意の Cloudflare Workers / KV 等の匿名集計API URLを設定可能（未設定時は端末内集計のみで安全に動作）
+    const GLOBAL_STATS_API_URL = (typeof window !== 'undefined' && window.CLINISTEP_STATS_API) ? String(window.CLINISTEP_STATS_API).trim() : '';
+    const LOCAL_STEP_STATS_KEY = 'clinistep_v7_anon_step_stats';
+
+    function loadLocalStepStats() {
+      try {
+        const raw = window.localStorage.getItem(LOCAL_STEP_STATS_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return (parsed && typeof parsed === 'object') ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveLocalStepStats(statsObj) {
+      try {
+        window.localStorage.setItem(LOCAL_STEP_STATS_KEY, JSON.stringify(statsObj));
+      } catch (e) {}
+    }
+
+    state.globalStepStats = loadLocalStepStats();
+
+    function getStepStatKey(caseId, stepIdx) {
+      return `${caseId}:${stepIdx}`;
+    }
+
+    function recordAnonymousStepStat(caseId, stepIdx, isCorrect) {
+      const key = getStepStatKey(caseId, stepIdx);
+      const cur = state.globalStepStats[key] || { correct: 0, total: 0, source: 'local' };
+      const updated = {
+        correct: (cur.correct || 0) + (isCorrect ? 1 : 0),
+        total: (cur.total || 0) + 1,
+        source: cur.source || 'local'
+      };
+      state.globalStepStats[key] = updated;
+      saveLocalStepStats(state.globalStepStats);
+
+      if (GLOBAL_STATS_API_URL) {
+        fetch(GLOBAL_STATS_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ caseId, stepIdx, isCorrect: Boolean(isCorrect) }),
+          keepalive: true
+        })
+          .then(res => res.ok ? res.json() : null)
+          .then(data => {
+            if (data && typeof data.total === 'number' && data.total > 0) {
+              state.globalStepStats[key] = {
+                correct: Number(data.correct) || 0,
+                total: Number(data.total),
+                source: 'global'
+              };
+              const badgeEl = document.querySelector(`[data-step-acc-badge="${key}"]`);
+              if (badgeEl) {
+                const pct = Math.round((state.globalStepStats[key].correct / state.globalStepStats[key].total) * 100);
+                badgeEl.textContent = `全体正答率 ${pct}%（匿名集計）`;
+              }
+            }
+          })
+          .catch(() => {});
+      }
+    }
+
+    function fetchGlobalStepStatIfConfigured(caseId, stepIdx) {
+      if (!GLOBAL_STATS_API_URL) return;
+      const key = getStepStatKey(caseId, stepIdx);
+      const sep = GLOBAL_STATS_API_URL.includes('?') ? '&' : '?';
+      fetch(`${GLOBAL_STATS_API_URL}${sep}caseId=${encodeURIComponent(caseId)}&stepIdx=${encodeURIComponent(stepIdx)}`)
+        .then(res => res.ok ? res.json() : null)
+        .then(data => {
+          if (data && typeof data.total === 'number' && data.total > 0) {
+            state.globalStepStats[key] = {
+              correct: Number(data.correct) || 0,
+              total: Number(data.total),
+              source: 'global'
+            };
+            const badgeEl = document.querySelector(`[data-step-acc-badge="${key}"]`);
+            if (badgeEl) {
+              const pct = Math.round((state.globalStepStats[key].correct / state.globalStepStats[key].total) * 100);
+              badgeEl.textContent = `全体正答率 ${pct}%（匿名集計）`;
+            }
+          }
+        })
+        .catch(() => {});
+    }
+
+    function renderStepAccuracyBadge(caseId, stepIdx) {
+      const key = getStepStatKey(caseId, stepIdx);
+      const st = state.globalStepStats[key];
+      if (!st || !st.total) return '';
+      const pct = Math.round((st.correct / st.total) * 100);
+      const label = st.source === 'global'
+        ? `全体正答率 ${pct}%（匿名集計）`
+        : `この問題の正答率 ${pct}%`;
+      return `<span data-step-acc-badge="${escapeHtml(key)}" class="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold">${label}</span>`;
+    }
+
+    function getShuffledChoiceOrder(orderKey, count, disableShuffle = false) {
+      const base = Array.from({ length: count }, (_, i) => i);
+      if (disableShuffle || count <= 1) return base;
+      if (!state.shuffledChoiceOrders[orderKey] || state.shuffledChoiceOrders[orderKey].length !== count) {
+        const arr = base.slice();
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        state.shuffledChoiceOrders[orderKey] = arr;
+      }
+      return state.shuffledChoiceOrders[orderKey];
+    }
+
+    function getDiagnosisStepIdx(c) {
+      if (!c || !Array.isArray(c.steps)) return -1;
+      return c.steps.findIndex(s => s.phaseId === 'diagnosis');
+    }
+
+    function isPreDiagnosisSpoilerGuard(c, stepIdx, isReviewMode) {
+      if (isReviewMode) return false;
+      const diagIdx = getDiagnosisStepIdx(c);
+      if (diagIdx < 0) return false;
+      if (stepIdx >= diagIdx) return false;
+      if (state.sessionAnswers[diagIdx]) return false;
+      return true;
+    }
+
+    function maskDiagnosisSpoilers(rawText, diagnosis) {
+      if (!rawText) return '';
+      let masked = String(rawText);
+      if (!diagnosis) return masked;
+      const terms = new Set();
+      const diagClean = String(diagnosis).trim();
+      if (diagClean.length >= 2) terms.add(diagClean);
+      // Split by Japanese/ASCII parentheses, bullets, slashes to catch core disease names
+      diagClean.split(/[（()）・／\/\s　,、]+/).forEach(part => {
+        const p = part.trim();
+        if (p.length >= 3) terms.add(p);
+      });
+      const sortedTerms = Array.from(terms).sort((a, b) => b.length - a.length);
+      sortedTerms.forEach(term => {
+        const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        masked = masked.replace(new RegExp(escaped, 'gi'), '<span class="inline-block px-1.5 py-0.5 mx-0.5 rounded bg-slate-200 text-slate-600 font-semibold text-xs align-baseline">[診断名非表示]</span>');
+      });
+      return masked;
+    }
+
+    // =========================================================================
+    // 5. HELPERS & METRICS
+    // =========================================================================
+    function getSpecialty(id) {
+      return SPECIALTIES.find(s => s.id === id);
+    }
+
+    function getCase(id) {
+      return CASE_DATABASE.find(c => c.id === id);
+    }
+
+    function getCasesBySpecialty(specId) {
+      return CASE_DATABASE.filter(c => c.specialtyId === specId);
+    }
+
+    function computeStats(specialtyId = null) {
+      const targetCases = specialtyId ? getCasesBySpecialty(specialtyId) : CASE_DATABASE;
+      const attempts = specialtyId
+        ? state.history.attempts.filter(a => a.specialtyId === specialtyId)
+        : state.history.attempts;
+      const wrongSteps = specialtyId
+        ? state.history.wrongSteps.filter(w => w.specialtyId === specialtyId)
+        : state.history.wrongSteps;
+
+      let totalStepsAnswered = 0;
+      let totalStepsCorrect = 0;
+      attempts.forEach(a => {
+        totalStepsAnswered += a.totalSteps || 0;
+        totalStepsCorrect += a.correctSteps || 0;
+      });
+
+      const solvedCount = targetCases.filter(c => state.history.solvedCases[c.id]?.everSolved).length;
+      const unseenCount = targetCases.length - solvedCount;
+      const accuracy = totalStepsAnswered > 0 ? Math.round((totalStepsCorrect / totalStepsAnswered) * 100) : null;
+
+      return {
+        totalCases: targetCases.length,
+        solvedCount,
+        unseenCount,
+        attemptsCount: attempts.length,
+        totalStepsAnswered,
+        totalStepsCorrect,
+        accuracy,
+        wrongCount: wrongSteps.length,
+        attempts,
+        wrongSteps
+      };
+    }
+
+    function getUniqueWrongSteps(specialtyId = null) {
+      const list = specialtyId
+        ? state.history.wrongSteps.filter(w => w.specialtyId === specialtyId)
+        : state.history.wrongSteps;
+      const seen = new Set();
+      const unique = [];
+      for (let i = list.length - 1; i >= 0; i--) {
+        const w = list[i];
+        const key = `${w.caseId}__${w.stepIdx}`;
+        if (!seen.has(key) && getCase(w.caseId)?.steps?.[w.stepIdx]) {
+          seen.add(key);
+          unique.push({ caseId: w.caseId, stepIdx: w.stepIdx, specialtyId: w.specialtyId });
+        }
+      }
+      return unique.reverse();
+    }
+
+    function renderModeToggle(compact = false) {
+      const isChoices = state.exerciseMode === 'choices';
+      return `
+        <div class="inline-flex items-center rounded-xl bg-slate-100 p-1 border border-slate-200">
+          <button type="button" data-action="set-exercise-mode" data-mode="choices"
+            class="${compact ? 'px-2.5 py-1 text-[11px]' : 'px-3 py-1.5 text-xs'} rounded-lg font-bold transition-all ${isChoices ? 'bg-white text-teal-800 shadow-sm' : 'text-slate-500 hover:text-slate-800'}">
+            選択肢モード
+          </button>
+          <button type="button" data-action="set-exercise-mode" data-mode="no_choices"
+            class="${compact ? 'px-2.5 py-1 text-[11px]' : 'px-3 py-1.5 text-xs'} rounded-lg font-bold transition-all ${!isChoices ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-500 hover:text-slate-800'}">
+            選択肢無モード
+          </button>
+        </div>
+      `;
+    }
+
+    function formatDate(isoStr) {
+      try {
+        const d = new Date(isoStr);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        const h = String(d.getHours()).padStart(2, '0');
+        const min = String(d.getMinutes()).padStart(2, '0');
+        return `${y}/${m}/${day} ${h}:${min}`;
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function showToast(msg, tone = 'teal') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = tone === 'rose'
+        ? 'bg-rose-700 text-white'
+        : tone === 'amber'
+          ? 'bg-amber-600 text-white'
+          : 'bg-slate-900 text-white';
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium fade-in ${colors}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s';
+        setTimeout(() => el.remove(), 260);
+      }, 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // 6. MEDICAL SVG ECG GENERATOR
+    // =========================================================================
+    function renderEcgSvg(ecgType) {
+      if (ecgType === 'inferior_stemi') {
+        const leads = [
+          { name: 'I', type: 'depress' },
+          { name: 'II', type: 'elev_mod' },
+          { name: 'III', type: 'elev_high' },
+          { name: 'aVL', type: 'depress' },
+          { name: 'aVF', type: 'elev_high' },
+          { name: 'V4R', type: 'elev_mod' }
+        ];
+
+        const makeBeat = (x0, type) => {
+          const y = 42;
+          let p = `L ${x0+10},${y} Q ${x0+15},${y-6} ${x0+20},${y} L ${x0+28},${y}`;
+          if (type === 'elev_high') {
+            return `${p} L ${x0+31},${y+5} L ${x0+35},${y-22} L ${x0+39},${y-12} Q ${x0+50},${y-18} ${x0+62},${y-4} L ${x0+74},${y}`;
+          } else if (type === 'elev_mod') {
+            return `${p} L ${x0+31},${y+3} L ${x0+35},${y-20} L ${x0+39},${y-8} Q ${x0+50},${y-13} ${x0+62},${y-2} L ${x0+74},${y}`;
+          } else {
+            return `${p} L ${x0+31},${y+2} L ${x0+35},${y-18} L ${x0+39},${y+7} L ${x0+54},${y+8} Q ${x0+61},${y+12} ${x0+68},${y} L ${x0+74},${y}`;
+          }
+        };
+
+        return `
+          <div class="ecg-paper rounded-xl border border-rose-200 p-3.5 overflow-x-auto">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 min-w-[280px]">
+              ${leads.map(l => {
+                const path = `M 4,42 ${makeBeat(8, l.type)} ${makeBeat(86, l.type)} ${makeBeat(164, l.type)} L 246,42`;
+                return `
+                  <div class="bg-white/80 rounded-lg border border-rose-200/80 p-2.5">
+                    <div class="flex items-center justify-between mb-1">
+                      <span class="font-bold text-xs text-slate-900">${l.name}</span>
+                      <span class="text-[10px] font-medium text-slate-500">25mm/s</span>
+                    </div>
+                    <svg viewBox="0 0 250 70" class="w-full h-16">
+                      <path d="${path}" fill="none" stroke="#111827" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+      return '';
+    }
+
+    // =========================================================================
+    // 7. UI RENDERERS
+    // =========================================================================
+    function renderApp() {
+      const root = document.getElementById('app-root');
+      if (state.view === 'home') {
+        root.innerHTML = renderHomeView();
+      } else if (state.view === 'specialty') {
+        root.innerHTML = renderSpecialtyView();
+      } else if (state.view === 'case') {
+        root.innerHTML = renderCaseView(false);
+      } else if (state.view === 'review') {
+        root.innerHTML = renderCaseView(true);
+      } else if (state.view === 'wrong_drill') {
+        root.innerHTML = renderWrongDrillView();
+      }
+      bindDynamicEvents();
+    }
+
+    // --- HOME VIEW ---
+    function renderHomeView() {
+      const overall = computeStats(null);
+      const accuracyText = overall.accuracy === null ? '—%' : `${overall.accuracy}%`;
+
+      return `
+        <div class="space-y-8 fade-in">
+          <!-- Hero & Overall Metrics -->
+          <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8">
+            <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-5 mb-7">
+              <div class="space-y-2">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 text-teal-800 text-xs font-bold border border-teal-200/60">
+                  実践臨床推論
+                </span>
+                <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight whitespace-nowrap">
+                  全体ダッシュボード
+                </h1>
+                <p class="text-sm sm:text-base text-slate-600 max-w-2xl">
+                  問診・身体診察・検査選択・画像読影・鑑別診断・確定診断・治療まで、常に2〜3択の判断を重ねて臨床力を鍛えます。
+                </p>
+              </div>
+              <div class="flex flex-col items-stretch sm:items-end gap-2.5 shrink-0">
+                <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2">
+                  <button type="button" data-action="start-random-all" class="px-5 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold shadow-sm transition-all">
+                    🎲 全分野からランダム演習
+                  </button>
+                  ${(() => {
+                    const uWrong = getUniqueWrongSteps(null);
+                    return `
+                      <button type="button" data-action="start-wrong-drill" data-spec-id="" ${uWrong.length === 0 ? 'disabled' : ''}
+                        class="px-5 py-3 rounded-2xl border text-xs sm:text-sm font-bold transition-all ${uWrong.length > 0 ? 'bg-rose-600 hover:bg-rose-700 text-white border-rose-600 shadow-sm' : 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'}">
+                        不正解問題のみ演習 (${uWrong.length}問)
+                      </button>
+                    `;
+                  })()}
+                  ${(() => {
+                    const hasAnyProgress = overall.solvedCount > 0 || overall.attemptsCount > 0 || overall.wrongSteps.length > 0;
+                    return `
+                      <button type="button" data-action="ask-reset-scope" data-spec-id="" ${!hasAnyProgress ? 'disabled' : ''}
+                        class="px-4 py-3 rounded-2xl border text-xs sm:text-sm font-semibold transition-all ${hasAnyProgress ? 'bg-white hover:bg-rose-50 text-rose-700 border-rose-300' : 'bg-slate-50 text-slate-300 border-slate-200 cursor-not-allowed'}">
+                        演習状況をリセット
+                      </button>
+                    `;
+                  })()}
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-5">
+                <div class="text-xs font-semibold text-slate-500">全体の正答率（解いた問題数に対して）</div>
+                <div class="mt-2 flex items-baseline gap-2">
+                  <span class="text-3xl font-bold text-teal-700">${accuracyText}</span>
+                  <span class="text-xs text-slate-500">${overall.totalStepsCorrect} / ${overall.totalStepsAnswered} 問</span>
+                </div>
+              </div>
+              <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-5">
+                <div class="text-xs font-semibold text-slate-500">演習済みの症例数</div>
+                <div class="mt-2 flex items-baseline gap-2">
+                  <span class="text-3xl font-bold text-slate-900">${overall.solvedCount}</span>
+                  <span class="text-xs text-slate-500">/ ${overall.totalCases} 症例</span>
+                </div>
+              </div>
+              <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-5">
+                <div class="text-xs font-semibold text-slate-500">過去の演習回数</div>
+                <div class="mt-2 flex items-baseline gap-2">
+                  <span class="text-3xl font-bold text-slate-900">${overall.attemptsCount}</span>
+                  <span class="text-xs text-slate-500">回完了</span>
+                </div>
+              </div>
+              <div class="rounded-2xl bg-rose-50/70 border border-rose-200 p-5">
+                <div class="text-xs font-semibold text-rose-700">間違えた問題（累計）</div>
+                <div class="mt-2 flex items-baseline gap-2">
+                  <span class="text-3xl font-bold text-rose-700">${overall.wrongCount}</span>
+                  <span class="text-xs text-rose-600">ステップ</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Specialty Grid -->
+          <section>
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4">
+              <div>
+                <h2 class="text-xl font-bold text-slate-900">分野別に演習する（全${SPECIALTIES.length}分野）</h2>
+                <p class="text-xs text-slate-500 mt-0.5">※ 各分野の未演習（新規）症例はネタバレ防止のため一覧に表示されません</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${[
+                  { id: 'all', label: `すべて (${SPECIALTIES.length})` },
+                  { id: 'internal', label: `内科系 (${SPECIALTIES.filter(s => s.group === 'internal').length})` },
+                  { id: 'surgical', label: `外科・感覚器・皮膚・産婦 (${SPECIALTIES.filter(s => s.group === 'surgical').length})` },
+                  { id: 'acute_primary', label: `救急・総合・小児・麻酔・放射線 (${SPECIALTIES.filter(s => s.group === 'acute_primary').length})` }
+                ].map(tab => `
+                  <button type="button" data-action="filter-category" data-cat="${tab.id}"
+                    class="px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${state.homeCategoryFilter === tab.id ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-400'}">
+                    ${tab.label}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${SPECIALTIES.filter(s => state.homeCategoryFilter === 'all' || s.group === state.homeCategoryFilter).map(spec => {
+                const st = computeStats(spec.id);
+                const acc = st.accuracy === null ? '—%' : `${st.accuracy}%`;
+                const progressPct = st.totalCases > 0 ? Math.round((st.solvedCount / st.totalCases) * 100) : 0;
+                return `
+                  <div class="bg-white rounded-2xl border border-slate-200 hover:border-teal-500 hover:shadow-md transition-all p-5 flex flex-col justify-between gap-4">
+                    <div>
+                      <div class="flex items-start justify-between gap-2.5 mb-2.5">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                          <div class="w-10 h-10 rounded-xl ${spec.iconBg} flex items-center justify-center text-lg shrink-0">
+                            ${spec.icon}
+                          </div>
+                          <div class="min-w-0">
+                            <span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold border ${spec.badgeClass} truncate max-w-full">${spec.en}</span>
+                            <h3 class="text-base font-bold text-slate-900 mt-0.5 truncate">${spec.name}</h3>
+                          </div>
+                        </div>
+                        <div class="text-right shrink-0">
+                          <div class="text-[10px] font-medium text-slate-500">正答率</div>
+                          <div class="text-lg font-bold text-teal-700 leading-tight">${acc}</div>
+                        </div>
+                      </div>
+                      <p class="text-xs text-slate-600 leading-relaxed line-clamp-2">${spec.desc}</p>
+                    </div>
+                    <div class="space-y-2.5">
+                      <div class="flex items-center justify-between text-[11px] text-slate-600">
+                        <span>済：<strong>${st.solvedCount}</strong> / ${st.totalCases}（未：${st.unseenCount}）</span>
+                        <span class="text-rose-600 font-semibold">誤答：${st.wrongCount}</span>
+                      </div>
+                      <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                        <div class="h-full ${spec.barClass} rounded-full transition-all" style="width: ${progressPct}%"></div>
+                      </div>
+                      <button type="button" data-action="open-specialty" data-spec-id="${spec.id}" class="w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-teal-700 text-white text-xs font-semibold transition-colors">
+                        ${spec.name}を開く
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+
+          <!-- Overall History & Wrong Questions Tabs -->
+          <section class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="border-b border-slate-200 px-6 pt-4 flex items-center gap-6">
+              <button type="button" data-action="switch-home-tab" data-tab="history" class="pb-3.5 text-sm font-bold border-b-2 transition-colors ${state.homeTab === 'history' ? 'border-teal-700 text-teal-700' : 'border-transparent text-slate-500 hover:text-slate-800'}">
+                過去の演習履歴 (${overall.attempts.length})
+              </button>
+              <button type="button" data-action="switch-home-tab" data-tab="wrong" class="pb-3.5 text-sm font-bold border-b-2 transition-colors ${state.homeTab === 'wrong' ? 'border-rose-600 text-rose-700' : 'border-transparent text-slate-500 hover:text-slate-800'}">
+                間違えた問題 (${overall.wrongSteps.length})
+              </button>
+            </div>
+            <div class="p-6">
+              ${state.homeTab === 'history' ? renderAttemptHistoryList(overall.attempts) : renderWrongStepsList(overall.wrongSteps)}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    // --- SPECIALTY VIEW ---
+    function renderSpecialtyView() {
+      const spec = getSpecialty(state.activeSpecialtyId);
+      if (!spec) {
+        state.view = 'home';
+        return renderHomeView();
+      }
+      const st = computeStats(spec.id);
+      const specCases = getCasesBySpecialty(spec.id);
+      const solvedCasesList = specCases.filter(c => state.history.solvedCases[c.id]?.everSolved);
+      const unseenCasesList = specCases.filter(c => !state.history.solvedCases[c.id]?.everSolved);
+      const accText = st.accuracy === null ? '—%' : `${st.accuracy}%`;
+
+      return `
+        <div class="space-y-6 fade-in">
+          <div class="flex items-center gap-2 text-sm text-slate-500">
+            <button type="button" data-action="go-home" class="hover:text-teal-700 font-semibold">← 全体画面へ戻る</button>
+            <span>/</span>
+            <span class="text-slate-900 font-bold">${spec.name}</span>
+          </div>
+
+          <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+              <div class="flex items-start gap-4">
+                <div class="w-12 h-12 rounded-2xl ${spec.iconBg} flex items-center justify-center text-2xl shrink-0">
+                  ${spec.icon}
+                </div>
+                <div>
+                  <span class="inline-block px-2.5 py-0.5 rounded-md text-xs font-semibold border ${spec.badgeClass} mb-1.5">${spec.en}</span>
+                  <h1 class="text-2xl font-bold text-slate-900">${spec.name}</h1>
+                  <p class="text-sm text-slate-600 mt-1">${spec.desc}</p>
+                </div>
+              </div>
+              <div class="flex flex-col items-stretch md:items-end gap-2.5 shrink-0">
+                <div class="flex items-center justify-between md:justify-end gap-2">
+                  <span class="text-xs font-semibold text-slate-500">出題形式：</span>
+                  ${renderModeToggle(false)}
+                </div>
+                <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2">
+                  ${unseenCasesList.length > 0 ? `
+                    <button type="button" data-action="start-new-case" data-spec-id="${spec.id}" class="px-5 py-3 rounded-2xl bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-bold shadow-sm transition-colors flex items-center justify-center gap-2">
+                      <span>新規症例に挑戦する</span>
+                      <span class="px-2 py-0.5 rounded-full bg-teal-900/50 text-[11px]">残り${unseenCasesList.length}問</span>
+                    </button>
+                  ` : `
+                    <div class="px-4 py-2.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-bold">
+                      この分野の全症例を演習済みです
+                    </div>
+                  `}
+                  ${(() => {
+                    const specWrong = getUniqueWrongSteps(spec.id);
+                    return `
+                      <button type="button" data-action="start-wrong-drill" data-spec-id="${spec.id}" ${specWrong.length === 0 ? 'disabled' : ''}
+                        class="px-5 py-3 rounded-2xl border text-xs sm:text-sm font-bold transition-all ${specWrong.length > 0 ? 'bg-rose-600 hover:bg-rose-700 text-white border-rose-600 shadow-sm' : 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'}">
+                        この分野の不正解のみ演習 (${specWrong.length}問)
+                      </button>
+                    `;
+                  })()}
+                  ${(() => {
+                    const hasSpecProgress = st.solvedCount > 0 || st.attemptsCount > 0 || st.wrongSteps.length > 0;
+                    return `
+                      <button type="button" data-action="ask-reset-scope" data-spec-id="${spec.id}" ${!hasSpecProgress ? 'disabled' : ''}
+                        class="px-4 py-3 rounded-2xl border text-xs sm:text-sm font-semibold transition-all ${hasSpecProgress ? 'bg-white hover:bg-rose-50 text-rose-700 border-rose-300' : 'bg-slate-50 text-slate-300 border-slate-200 cursor-not-allowed'}">
+                        この分野をリセット
+                      </button>
+                    `;
+                  })()}
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-4">
+                <div class="text-xs font-semibold text-slate-500">${spec.name} 正答率</div>
+                <div class="mt-1.5 flex items-baseline gap-2">
+                  <span class="text-2xl sm:text-3xl font-bold text-teal-700">${accText}</span>
+                  <span class="text-xs text-slate-500">${st.totalStepsCorrect} / ${st.totalStepsAnswered}問</span>
+                </div>
+              </div>
+              <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-4">
+                <div class="text-xs font-semibold text-slate-500">演習済み症例</div>
+                <div class="mt-1.5 flex items-baseline gap-2">
+                  <span class="text-2xl sm:text-3xl font-bold text-slate-900">${st.solvedCount}</span>
+                  <span class="text-xs text-slate-500">/ ${st.totalCases} 症例</span>
+                </div>
+              </div>
+              <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-4">
+                <div class="text-xs font-semibold text-slate-500">未演習の症例（非公開）</div>
+                <div class="mt-1.5 flex items-baseline gap-2">
+                  <span class="text-2xl sm:text-3xl font-bold text-slate-900">${st.unseenCount}</span>
+                  <span class="text-xs text-slate-500">問</span>
+                </div>
+              </div>
+              <div class="rounded-2xl bg-rose-50/70 border border-rose-200 p-4">
+                <div class="text-xs font-semibold text-rose-700">間違えた問題</div>
+                <div class="mt-1.5 flex items-baseline gap-2">
+                  <span class="text-2xl sm:text-3xl font-bold text-rose-700">${st.wrongCount}</span>
+                  <span class="text-xs text-rose-600">ステップ</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="border-b border-slate-200 px-6 pt-4 flex items-center gap-6 overflow-x-auto">
+              <button type="button" data-action="switch-spec-tab" data-tab="solved" class="pb-3.5 text-sm font-bold border-b-2 whitespace-nowrap transition-colors ${state.specialtyTab === 'solved' ? 'border-teal-700 text-teal-700' : 'border-transparent text-slate-500 hover:text-slate-800'}">
+                演習済み症例・見返す (${solvedCasesList.length})
+              </button>
+              <button type="button" data-action="switch-spec-tab" data-tab="history" class="pb-3.5 text-sm font-bold border-b-2 whitespace-nowrap transition-colors ${state.specialtyTab === 'history' ? 'border-teal-700 text-teal-700' : 'border-transparent text-slate-500 hover:text-slate-800'}">
+                分野の演習履歴 (${st.attempts.length})
+              </button>
+              <button type="button" data-action="switch-spec-tab" data-tab="wrong" class="pb-3.5 text-sm font-bold border-b-2 whitespace-nowrap transition-colors ${state.specialtyTab === 'wrong' ? 'border-rose-600 text-rose-700' : 'border-transparent text-slate-500 hover:text-slate-800'}">
+                分野の間違えた問題 (${st.wrongSteps.length})
+              </button>
+            </div>
+            <div class="p-6">
+              ${state.specialtyTab === 'solved' ? renderSolvedCasesList(solvedCasesList, unseenCasesList.length, spec.id)
+                : state.specialtyTab === 'history' ? renderAttemptHistoryList(st.attempts)
+                : renderWrongStepsList(st.wrongSteps)}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderSolvedCasesList(solvedList, unseenCount, specId) {
+      const notice = unseenCount > 0
+        ? `<div class="mb-4 p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-600 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <span>未演習の症例（残り ${unseenCount} 問）は、初見での臨床推論を妨げないようタイトル・内容は非表示です。</span>
+            <button type="button" data-action="start-new-case" data-spec-id="${specId}" class="text-teal-700 font-bold hover:underline shrink-0 text-left">
+              新規症例を開始する →
+            </button>
+          </div>`
+        : '';
+
+      if (solvedList.length === 0) {
+        return `
+          ${notice}
+          <div class="py-10 text-center">
+            <div class="text-slate-400 text-sm mb-4">まだこの分野で演習済みの症例はありません。</div>
+            ${unseenCount > 0 ? `
+              <button type="button" data-action="start-new-case" data-spec-id="${specId}" class="px-6 py-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold transition-colors">
+                最初の新規症例に挑戦する
+              </button>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      return `
+        ${notice}
+        <div class="space-y-3">
+          ${solvedList.map(c => {
+            const rec = state.history.solvedCases[c.id];
+            const bestPct = Math.round((rec.bestCorrect / rec.totalSteps) * 100);
+            return `
+              <div class="rounded-2xl border border-slate-200 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-slate-50/70 transition-colors">
+                <div>
+                  <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                    <span class="px-2.5 py-0.5 rounded-md bg-teal-50 text-teal-800 text-xs font-bold border border-teal-200">確定診断：${escapeHtml(c.diagnosis)}</span>
+                    <span class="text-xs text-slate-500">全${c.steps.length}ステップ</span>
+                    <span class="text-xs text-slate-400">最終演習：${formatDate(rec.lastAttemptAt)}</span>
+                  </div>
+                  <div class="font-bold text-slate-900 text-base">${escapeHtml(c.title)}</div>
+                  <div class="text-xs text-slate-600 mt-1">最高スコア：<strong>${rec.bestCorrect} / ${rec.totalSteps}</strong>（${bestPct}%）</div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <button type="button" data-action="review-case" data-case-id="${c.id}" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 text-xs font-bold transition-colors">
+                    全ステップを見返す
+                  </button>
+                  <button type="button" data-action="retry-case" data-case-id="${c.id}" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold transition-colors">
+                    再挑戦する
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderAttemptHistoryList(attempts) {
+      if (!attempts.length) {
+        return `<div class="py-10 text-center text-sm text-slate-400">まだ演習履歴がありません。症例を完了するとここに記録されます。</div>`;
+      }
+      const sorted = [...attempts].reverse();
+      return `
+        <div class="divide-y divide-slate-100">
+          ${sorted.map(a => {
+            const c = getCase(a.caseId);
+            const spec = getSpecialty(a.specialtyId);
+            if (!c || !spec) return '';
+            const pct = a.totalSteps > 0 ? Math.round((a.correctSteps / a.totalSteps) * 100) : 0;
+            const scoreBadge = pct === 100
+              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+              : pct >= 70
+                ? 'bg-teal-50 text-teal-700 border-teal-200'
+                : 'bg-rose-50 text-rose-700 border-rose-200';
+            return `
+              <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <div class="flex flex-wrap items-center gap-2 mb-1">
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${spec.badgeClass}">${spec.name}</span>
+                    <span class="text-xs text-slate-400">${formatDate(a.timestamp)}</span>
+                    <span class="px-2 py-0.5 rounded text-xs font-bold border ${scoreBadge}">${a.correctSteps}/${a.totalSteps}問正解 (${pct}%)</span>
+                  </div>
+                  <div class="font-bold text-slate-900 text-sm sm:text-base">${escapeHtml(c.title)} <span class="text-slate-500 font-normal text-xs sm:text-sm">— ${escapeHtml(c.diagnosis)}</span></div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <button type="button" data-action="review-case" data-case-id="${c.id}" class="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-xs font-semibold text-slate-700">見返す</button>
+                  <button type="button" data-action="retry-case" data-case-id="${c.id}" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-teal-700 text-xs font-semibold text-white">再挑戦</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderWrongStepsList(wrongSteps) {
+      if (!wrongSteps.length) {
+        return `<div class="py-10 text-center text-sm text-slate-400">間違えた問題はまだありません。</div>`;
+      }
+      const sorted = [...wrongSteps].reverse();
+      return `
+        <div class="space-y-3">
+          ${sorted.map(w => {
+            const c = getCase(w.caseId);
+            const spec = getSpecialty(w.specialtyId);
+            if (!c || !spec) return '';
+            return `
+              <div class="rounded-2xl border border-rose-200/80 bg-rose-50/40 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="space-y-1.5">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${spec.badgeClass}">${spec.name}</span>
+                    <span class="text-xs font-bold text-slate-700">${escapeHtml(c.diagnosis)}</span>
+                    <span class="text-xs text-slate-400">${formatDate(w.timestamp)}</span>
+                  </div>
+                  <div class="text-sm font-bold text-slate-900">${escapeHtml(w.stepPhase)}</div>
+                  <div class="text-xs text-rose-700">あなたの選択：${escapeHtml(w.selectedLabel)}</div>
+                  <div class="text-xs text-emerald-700 font-semibold">正解：${escapeHtml(w.correctLabel)}</div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <button type="button" data-action="review-case-step" data-case-id="${c.id}" data-step-idx="${w.stepIdx}" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold text-slate-800">
+                    解説を見返す
+                  </button>
+                  <button type="button" data-action="retry-case" data-case-id="${c.id}" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-xs font-bold text-white">
+                    症例に再挑戦
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // --- CASE RUNNER & REVIEW VIEW ---
+    function renderCaseView(isReviewMode) {
+      const c = getCase(state.activeCaseId);
+      if (!c) {
+        state.view = 'home';
+        return renderHomeView();
+      }
+      const spec = getSpecialty(c.specialtyId);
+      const step = c.steps[state.currentStepIdx];
+      const totalSteps = c.steps.length;
+      const ans = isReviewMode
+        ? { choiceIdx: step.choices.findIndex(ch => ch.isCorrect), isCorrect: true, review: true }
+        : state.sessionAnswers[state.currentStepIdx];
+      const isAnswered = Boolean(ans);
+      const isLastStep = state.currentStepIdx === totalSteps - 1;
+      const findingsKey = `${c.id}-${state.currentStepIdx}`;
+      const showFindings = isReviewMode || isAnswered || Boolean(state.revealedFindings[findingsKey]);
+
+      return `
+        <div class="space-y-5 fade-in max-w-4xl mx-auto">
+          <!-- Top Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <button type="button" data-action="open-specialty" data-spec-id="${spec.id}" class="text-sm text-slate-600 hover:text-teal-700 font-semibold">
+              ← ${spec.name}に戻る
+            </button>
+            <div class="flex flex-wrap items-center gap-2">
+              ${!isReviewMode ? renderModeToggle(true) : ''}
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border ${spec.badgeClass}">${spec.name}</span>
+              ${isReviewMode
+                ? `<span class="px-3 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">振り返りモード</span>`
+                : `<span class="px-3 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-slate-800">Step ${state.currentStepIdx + 1} / ${totalSteps}</span>`
+              }
+            </div>
+          </div>
+
+          <!-- Clinical Phase Indicator (問診→診察→検査選択→検査結果→鑑別→確定診断→治療) -->
+          <div class="bg-white rounded-2xl border border-slate-200 px-4 py-3 overflow-x-auto">
+            <div class="flex items-center justify-between min-w-[520px] gap-1 text-xs">
+              ${CLINICAL_PHASES.map((ph, i) => {
+                const active = step.phaseId === ph.id;
+                return `
+                  <div class="flex items-center gap-1.5 ${active ? 'text-teal-700 font-bold' : 'text-slate-400 font-medium'}">
+                    <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] ${active ? 'bg-teal-700 text-white' : 'bg-slate-100 text-slate-500'}">${i + 1}</span>
+                    <span>${ph.label}</span>
+                  </div>
+                  ${i < CLINICAL_PHASES.length - 1 ? `<span class="text-slate-300">›</span>` : ''}
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          ${isReviewMode ? `
+            <div class="flex items-center justify-end">
+              <div class="px-3.5 py-2 rounded-xl bg-teal-50 border border-teal-200 text-teal-900 text-xs font-bold">
+                確定診断：${escapeHtml(c.diagnosis)}
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- Step Progress Bar -->
+          <div class="flex items-center gap-2">
+            ${c.steps.map((s, idx) => {
+              const a = state.sessionAnswers[idx];
+              let bg = 'bg-slate-200';
+              if (isReviewMode) {
+                bg = idx === state.currentStepIdx ? 'bg-teal-700' : 'bg-teal-300';
+              } else if (a) {
+                bg = a.isCorrect ? 'bg-emerald-500' : 'bg-rose-500';
+              } else if (idx === state.currentStepIdx) {
+                bg = 'bg-teal-700';
+              }
+              return `
+                <button type="button" data-action="jump-step" data-step-idx="${idx}" class="flex-1 h-2.5 rounded-full transition-all ${bg} ${isReviewMode || a || idx === state.currentStepIdx ? 'cursor-pointer' : 'cursor-default opacity-60'}" title="Step ${idx + 1}"></button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Active Step Card -->
+          <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
+            <div>
+              <div class="inline-block px-2.5 py-1 rounded-lg bg-teal-50 text-teal-800 text-xs font-bold mb-2">${escapeHtml(step.phaseTitle)}</div>
+              <p class="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed">${escapeHtml(step.prompt)}</p>
+            </div>
+
+            <!-- Examination Results / Visuals Panel -->
+            ${renderExamPanel(step.exam, findingsKey, showFindings)}
+
+            <!-- Choices or No-Choices Mode -->
+            ${(!isReviewMode && state.exerciseMode === 'no_choices') ? (() => {
+              const ncKey = `case-${c.id}-${state.currentStepIdx}`;
+              const isRevealed = isAnswered || Boolean(state.noChoiceRevealed[ncKey]);
+              const correctChoice = step.choices.find(ch => ch.isCorrect);
+              return `
+                <div class="space-y-4 pt-2">
+                  <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-xs font-bold text-slate-700">選択肢無モード（自力で臨床判断を想起）</span>
+                      <span class="text-[11px] text-slate-500">選択肢は非表示です</span>
+                    </div>
+                    <textarea rows="2" placeholder="頭の中で考えた方針・検査・鑑別・治療をメモできます（任意）" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+                    ${!isRevealed ? `
+                      <button type="button" data-action="reveal-no-choice" data-key="${ncKey}" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-teal-700 text-white text-xs sm:text-sm font-bold transition-colors">
+                        解答・解説を確認する ▼
+                      </button>
+                    ` : ''}
+                  </div>
+                  ${isRevealed ? `
+                    <div class="rounded-2xl border border-emerald-300 bg-emerald-50/70 p-4 sm:p-5 space-y-3">
+                      <div class="text-xs font-bold text-emerald-800">模範解答</div>
+                      <div class="text-sm sm:text-base font-bold text-emerald-950">${escapeHtml(correctChoice ? correctChoice.label : '')}</div>
+                      ${!isAnswered ? `
+                        <div class="pt-2 border-t border-emerald-200/80 flex flex-wrap items-center gap-2">
+                          <span class="text-xs font-semibold text-slate-700 mr-1">自己採点：</span>
+                          <button type="button" data-action="self-grade" data-correct="true" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors">
+                            合っていた（正解）
+                          </button>
+                          <button type="button" data-action="self-grade" data-correct="false" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-colors">
+                            違った（不正解）
+                          </button>
+                        </div>
+                      ` : ''}
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            })() : `
+              <div class="space-y-3 pt-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="text-xs font-bold text-slate-500">選択肢（${step.choices.length}択）から最も適切なものを選んでください</div>
+                  ${!isReviewMode ? '<span class="text-[11px] text-slate-400">※選択肢は毎回ランダム順で表示されます</span>' : ''}
+                </div>
+                ${getShuffledChoiceOrder(`case-${c.id}-${state.currentStepIdx}`, step.choices.length, isReviewMode).map((origIdx, dispIdx) => {
+                  const ch = step.choices[origIdx];
+                  const letter = ['A', 'B', 'C'][dispIdx] || String(dispIdx + 1);
+                  let btnStyle = 'border-slate-200 bg-white hover:border-teal-500 hover:bg-teal-50/40 text-slate-800';
+                  let badgeStyle = 'bg-slate-100 text-slate-700';
+                  let statusTag = '';
+
+                  if (isAnswered) {
+                    if (ch.isCorrect) {
+                      btnStyle = 'border-emerald-500 bg-emerald-50/70 text-emerald-950 ring-1 ring-emerald-500';
+                      badgeStyle = 'bg-emerald-600 text-white';
+                      statusTag = `<span class="text-xs font-bold text-emerald-700 shrink-0">正解</span>`;
+                    } else if (!isReviewMode && ans.choiceIdx === origIdx) {
+                      btnStyle = 'border-rose-400 bg-rose-50/80 text-rose-950 ring-1 ring-rose-400';
+                      badgeStyle = 'bg-rose-600 text-white';
+                      statusTag = `<span class="text-xs font-bold text-rose-700 shrink-0">あなたの選択</span>`;
+                    } else {
+                      btnStyle = 'border-slate-200 bg-slate-50/60 text-slate-500 opacity-75';
+                    }
+                  }
+
+                  return `
+                    <button
+                      type="button"
+                      data-action="select-choice"
+                      data-choice-idx="${origIdx}"
+                      ${isAnswered ? 'disabled' : ''}
+                      class="w-full text-left p-4 sm:p-5 rounded-2xl border transition-all flex items-start gap-3.5 ${btnStyle} ${isAnswered ? 'cursor-default' : 'cursor-pointer'}"
+                    >
+                      <span class="w-8 h-8 rounded-xl flex items-center justify-center text-sm font-bold shrink-0 ${badgeStyle}">${letter}</span>
+                      <span class="flex-1 text-sm sm:text-base font-medium leading-relaxed pt-0.5">${escapeHtml(ch.label)}</span>
+                      ${statusTag}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            `}
+
+            <!-- Immediate Clinical Explanation (v7 Progressive Anti-Spoiler + Accuracy %) -->
+            ${(isAnswered || (!isReviewMode && state.exerciseMode === 'no_choices' && state.noChoiceRevealed[`case-${c.id}-${state.currentStepIdx}`])) ? (() => {
+              const expKey = `${c.id}-${state.currentStepIdx}`;
+              const guardActive = isPreDiagnosisSpoilerGuard(c, state.currentStepIdx, isReviewMode);
+              const fullUnlocked = !guardActive || Boolean(state.revealedFullExplanations[expKey]);
+              const displayExplanation = fullUnlocked ? step.explanation : maskDiagnosisSpoilers(step.explanation, c.diagnosis);
+              return `
+              <div class="rounded-2xl border ${isReviewMode || !ans ? 'border-teal-200 bg-teal-50/40' : ans.isCorrect ? 'border-emerald-200 bg-emerald-50/50' : 'border-rose-200 bg-rose-50/50'} p-5 sm:p-6 space-y-4 fade-in">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-3 py-1 rounded-lg text-xs font-bold ${isReviewMode || !ans ? 'bg-teal-700 text-white' : ans.isCorrect ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">
+                      ${isReviewMode || !ans ? '解説・臨床ポイント' : ans.isCorrect ? '正解！' : '不正解 — ここを押さえよう'}
+                    </span>
+                    ${guardActive && !fullUnlocked ? '<span class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800 text-xs font-semibold">ネタバレ防止中（診断前）</span>' : ''}
+                  </div>
+                  ${renderStepAccuracyBadge(c.id, state.currentStepIdx)}
+                </div>
+                <div class="text-sm sm:text-base text-slate-800 leading-relaxed">
+                  ${displayExplanation}
+                </div>
+                ${!fullUnlocked ? `
+                  <div class="pt-1">
+                    <button type="button" data-action="reveal-full-explanation" data-key="${expKey}" class="px-4 py-2 rounded-xl bg-white border border-slate-300 hover:border-teal-500 hover:text-teal-700 text-xs font-bold text-slate-700 transition-colors">
+                      詳細解説・他選択肢の理由・臨床パール・ガイドラインを表示（診断のヒントを含む場合あり）▼
+                    </button>
+                  </div>
+                ` : `
+                  ${step.distractors && step.distractors.length ? `
+                    <div class="bg-white/90 rounded-xl border border-slate-200/80 p-4 space-y-1.5">
+                      <div class="text-xs font-bold text-slate-700">他選択肢が不適切な理由</div>
+                      <ul class="list-disc pl-5 text-xs sm:text-sm text-slate-600 space-y-1">
+                        ${step.distractors.map(d => `<li>${escapeHtml(d)}</li>`).join('')}
+                      </ul>
+                    </div>
+                  ` : ''}
+                  ${step.pearl ? `
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-4">
+                      <div class="text-xs font-bold text-amber-900 mb-1">医師になっても使える臨床パール</div>
+                      <div class="text-xs sm:text-sm text-amber-950 leading-relaxed">${escapeHtml(step.pearl)}</div>
+                    </div>
+                  ` : ''}
+                  <div class="pt-1 text-xs text-slate-500 flex flex-wrap items-center gap-1.5">
+                    <span>根拠ガイドライン：</span>
+                    <a href="${c.guideline.url}" target="_blank" rel="noopener noreferrer" class="text-teal-700 hover:underline font-semibold">
+                      ${escapeHtml(c.guideline.name)}（${escapeHtml(c.guideline.section)}）↗
+                    </a>
+                  </div>
+                `}
+              </div>
+              `;
+            })() : ''}
+
+            <!-- Footer Navigation -->
+            <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+              <button
+                type="button"
+                data-action="prev-step"
+                ${state.currentStepIdx === 0 ? 'disabled' : ''}
+                class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                ← 前のステップ
+              </button>
+
+              ${isReviewMode ? `
+                <div class="flex items-center gap-2">
+                  ${!isLastStep ? `
+                    <button type="button" data-action="next-step" class="px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-bold">
+                      次のステップへ →
+                    </button>
+                  ` : `
+                    <button type="button" data-action="retry-case" data-case-id="${c.id}" class="px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-bold">
+                      この症例に再挑戦する
+                    </button>
+                  `}
+                </div>
+              ` : `
+                ${isAnswered ? (
+                  !isLastStep
+                    ? `<button type="button" data-action="next-step" class="px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-bold shadow-sm">次のステップへ →</button>`
+                    : `<button type="button" data-action="finish-case" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm">症例を完了して履歴を保存</button>`
+                ) : `<span class="text-xs text-slate-400">${state.exerciseMode === 'no_choices' ? '解説確認後に自己採点すると次へ進めます' : '選択肢を選ぶと解説が表示されます'}</span>`}
+              `}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    // --- WRONG STEPS DRILL VIEW ---
+    function renderWrongDrillView() {
+      const item = state.wrongDrillQueue[state.wrongDrillIdx];
+      if (!item) {
+        state.view = state.wrongDrillReturnView || 'home';
+        return state.view === 'specialty' ? renderSpecialtyView() : renderHomeView();
+      }
+      const c = getCase(item.caseId);
+      const step = c?.steps?.[item.stepIdx];
+      const spec = c ? getSpecialty(c.specialtyId) : null;
+      if (!c || !step || !spec) {
+        state.view = 'home';
+        return renderHomeView();
+      }
+      const total = state.wrongDrillQueue.length;
+      const ans = state.wrongDrillAnswers[state.wrongDrillIdx];
+      const isAnswered = Boolean(ans);
+      const isLast = state.wrongDrillIdx === total - 1;
+      const findingsKey = `drill-${state.wrongDrillIdx}-${c.id}-${item.stepIdx}`;
+      const showFindings = isAnswered || Boolean(state.revealedFindings[findingsKey]);
+      const ncKey = `drill-nc-${state.wrongDrillIdx}-${c.id}-${item.stepIdx}`;
+      const isRevealed = isAnswered || Boolean(state.noChoiceRevealed[ncKey]);
+      const correctChoice = step.choices.find(ch => ch.isCorrect);
+
+      return `
+        <div class="space-y-5 fade-in max-w-4xl mx-auto">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <button type="button" data-action="exit-wrong-drill" class="text-sm text-slate-600 hover:text-teal-700 font-semibold">
+              ← ${state.wrongDrillReturnView === 'specialty' ? `${spec.name}に戻る` : '全体画面に戻る'}
+            </button>
+            <div class="flex flex-wrap items-center gap-2">
+              ${renderModeToggle(true)}
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border ${spec.badgeClass}">${spec.name}</span>
+              <span class="px-3 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800">不正解克服演習 ${state.wrongDrillIdx + 1} / ${total}</span>
+            </div>
+          </div>
+
+          <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
+            <div>
+              <div class="flex flex-wrap items-center gap-2 mb-2">
+                <span class="inline-block px-2.5 py-1 rounded-lg bg-rose-50 text-rose-800 text-xs font-bold">${escapeHtml(step.phaseTitle)}</span>
+                <span class="text-xs text-slate-500">${escapeHtml(c.title)}</span>
+              </div>
+              <p class="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed">${escapeHtml(step.prompt)}</p>
+            </div>
+
+            ${renderExamPanel(step.exam, findingsKey, showFindings)}
+
+            ${state.exerciseMode === 'no_choices' ? `
+              <div class="space-y-4 pt-2">
+                <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold text-slate-700">選択肢無モード（自力で臨床判断を想起）</span>
+                    <span class="text-[11px] text-slate-500">選択肢は非表示です</span>
+                  </div>
+                  <textarea rows="2" placeholder="頭の中で考えた方針・検査・鑑別・治療をメモできます（任意）" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+                  ${!isRevealed ? `
+                    <button type="button" data-action="reveal-no-choice" data-key="${ncKey}" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-teal-700 text-white text-xs sm:text-sm font-bold transition-colors">
+                      解答・解説を確認する ▼
+                    </button>
+                  ` : ''}
+                </div>
+                ${isRevealed ? `
+                  <div class="rounded-2xl border border-emerald-300 bg-emerald-50/70 p-4 sm:p-5 space-y-3">
+                    <div class="text-xs font-bold text-emerald-800">模範解答</div>
+                    <div class="text-sm sm:text-base font-bold text-emerald-950">${escapeHtml(correctChoice ? correctChoice.label : '')}</div>
+                    ${!isAnswered ? `
+                      <div class="pt-2 border-t border-emerald-200/80 flex flex-wrap items-center gap-2">
+                        <span class="text-xs font-semibold text-slate-700 mr-1">自己採点：</span>
+                        <button type="button" data-action="drill-self-grade" data-correct="true" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors">
+                          合っていた（克服済みにする）
+                        </button>
+                        <button type="button" data-action="drill-self-grade" data-correct="false" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-colors">
+                          違った（要復習のまま）
+                        </button>
+                      </div>
+                    ` : ''}
+                  </div>
+                ` : ''}
+              </div>
+            ` : `
+              <div class="space-y-3 pt-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="text-xs font-bold text-slate-500">選択肢（${step.choices.length}択）から最も適切なものを選んでください</div>
+                  <span class="text-[11px] text-slate-400">※選択肢は毎回ランダム順で表示されます</span>
+                </div>
+                ${getShuffledChoiceOrder(`drill-${state.wrongDrillIdx}-${c.id}-${item.stepIdx}`, step.choices.length, false).map((origIdx, dispIdx) => {
+                  const ch = step.choices[origIdx];
+                  const letter = ['A', 'B', 'C'][dispIdx] || String(dispIdx + 1);
+                  let btnStyle = 'border-slate-200 bg-white hover:border-teal-500 hover:bg-teal-50/40 text-slate-800';
+                  let badgeStyle = 'bg-slate-100 text-slate-700';
+                  let statusTag = '';
+                  if (isAnswered) {
+                    if (ch.isCorrect) {
+                      btnStyle = 'border-emerald-500 bg-emerald-50/70 text-emerald-950 ring-1 ring-emerald-500';
+                      badgeStyle = 'bg-emerald-600 text-white';
+                      statusTag = `<span class="text-xs font-bold text-emerald-700 shrink-0">正解</span>`;
+                    } else if (ans.choiceIdx === origIdx) {
+                      btnStyle = 'border-rose-400 bg-rose-50/80 text-rose-950 ring-1 ring-rose-400';
+                      badgeStyle = 'bg-rose-600 text-white';
+                      statusTag = `<span class="text-xs font-bold text-rose-700 shrink-0">あなたの選択</span>`;
+                    } else {
+                      btnStyle = 'border-slate-200 bg-slate-50/60 text-slate-500 opacity-75';
+                    }
+                  }
+                  return `
+                    <button type="button" data-action="drill-select-choice" data-choice-idx="${origIdx}" ${isAnswered ? 'disabled' : ''}
+                      class="w-full text-left p-4 sm:p-5 rounded-2xl border transition-all flex items-start gap-3.5 ${btnStyle} ${isAnswered ? 'cursor-default' : 'cursor-pointer'}">
+                      <span class="w-8 h-8 rounded-xl flex items-center justify-center text-sm font-bold shrink-0 ${badgeStyle}">${letter}</span>
+                      <span class="flex-1 text-sm sm:text-base font-medium leading-relaxed pt-0.5">${escapeHtml(ch.label)}</span>
+                      ${statusTag}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            `}
+
+            ${(isAnswered || isRevealed) ? `
+              <div class="rounded-2xl border ${!ans ? 'border-teal-200 bg-teal-50/40' : ans.isCorrect ? 'border-emerald-200 bg-emerald-50/50' : 'border-rose-200 bg-rose-50/50'} p-5 sm:p-6 space-y-4 fade-in">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="px-3 py-1 rounded-lg text-xs font-bold ${!ans ? 'bg-teal-700 text-white' : ans.isCorrect ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">
+                    ${!ans ? '解説・臨床ポイント' : ans.isCorrect ? '正解！（不正解リストから克服しました）' : '不正解 — もう一度確認しよう'}
+                  </span>
+                  ${renderStepAccuracyBadge(c.id, item.stepIdx)}
+                </div>
+                <div class="text-sm sm:text-base text-slate-800 leading-relaxed">${step.explanation}</div>
+                ${step.distractors && step.distractors.length ? `
+                  <div class="bg-white/90 rounded-xl border border-slate-200/80 p-4 space-y-1.5">
+                    <div class="text-xs font-bold text-slate-700">他選択肢が不適切な理由</div>
+                    <ul class="list-disc pl-5 text-xs sm:text-sm text-slate-600 space-y-1">
+                      ${step.distractors.map(d => `<li>${escapeHtml(d)}</li>`).join('')}
+                    </ul>
+                  </div>
+                ` : ''}
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-4">
+                  <div class="text-xs font-bold text-amber-900 mb-1">臨床パール</div>
+                  <div class="text-xs sm:text-sm text-amber-950 leading-relaxed">${escapeHtml(step.pearl)}</div>
+                </div>
+                <div class="pt-1 text-xs text-slate-500 flex flex-wrap items-center gap-1.5">
+                  <span>根拠ガイドライン：</span>
+                  <a href="${c.guideline.url}" target="_blank" rel="noopener noreferrer" class="text-teal-700 hover:underline font-semibold">
+                    ${escapeHtml(c.guideline.name)}（${escapeHtml(c.guideline.section)}）↗
+                  </a>
+                </div>
+              </div>
+            ` : ''}
+
+            <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+              ${isAnswered ? (
+                !isLast
+                  ? `<button type="button" data-action="drill-next" class="px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-bold shadow-sm">次の不正解問題へ →</button>`
+                  : `<button type="button" data-action="finish-wrong-drill" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm">不正解演習を完了する</button>`
+              ) : `<span class="text-xs text-slate-400">解答すると次へ進めます</span>`}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderExamPanel(exam, findingsKey, showFindings) {
+      if (!exam) return '';
+      const blocks = [];
+
+      
+
+      if (exam.ecgType) {
+        blocks.push(`
+          <div class="space-y-2">
+            <div class="text-xs font-bold text-slate-700">${escapeHtml(exam.ecgCaption || '心電図所見')}</div>
+            ${renderEcgSvg(exam.ecgType)}
+          </div>
+        `);
+      }
+
+      if (exam.image) {
+        const srcUrl = exam.image.sourceUrl || '#';
+        const srcName = exam.image.sourceName || '出典ページ';
+        blocks.push(`
+          <div class="rounded-2xl overflow-hidden border border-slate-800 pacs-viewer text-white">
+            <div class="px-4 py-3 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-bold text-teal-400">${escapeHtml(exam.image.modality)}</span>
+                <span class="text-xs text-slate-300 ml-2">${escapeHtml(exam.image.caption)}</span>
+              </div>
+              <button type="button" data-action="zoom-image" data-src="${exam.image.src}" data-title="${escapeHtml(exam.image.modality)}" data-caption="${escapeHtml(exam.image.caption)}" data-source-name="${escapeHtml(srcName)}" data-source-url="${srcUrl}" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200">
+                拡大表示
+              </button>
+            </div>
+            <div class="p-4 flex flex-col items-center justify-center bg-black cursor-pointer" data-action="zoom-image" data-src="${exam.image.src}" data-title="${escapeHtml(exam.image.modality)}" data-caption="${escapeHtml(exam.image.caption)}" data-source-name="${escapeHtml(srcName)}" data-source-url="${srcUrl}">
+              <img src="${exam.image.src}" alt="${escapeHtml(exam.image.caption)}" class="max-w-full max-h-80 object-contain rounded" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+              <div class="hidden py-8 px-4 text-center space-y-2">
+                <div class="text-xs text-slate-300">外部サイトのセキュリティ制限等によりプレビューを直接表示できませんでした。</div>
+                <a href="${srcUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation();" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold">
+                  出典ページで画像を確認する ↗
+                </a>
+              </div>
+            </div>
+            <div class="px-4 py-2.5 bg-slate-950 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+              <span>引用元：${escapeHtml(srcName)}</span>
+              <a href="${srcUrl}" target="_blank" rel="noopener noreferrer" class="text-teal-400 hover:underline font-medium">出典ページを開く ↗</a>
+            </div>
+            <div class="px-4 py-3 bg-slate-900 border-t border-slate-800">
+              ${showFindings ? `
+                <div class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                  <span class="text-teal-400 font-bold mr-1">読影所見：</span>${escapeHtml(exam.image.findings)}
+                </div>
+              ` : `
+                <button type="button" data-action="toggle-findings" data-key="${findingsKey}" class="text-xs font-semibold text-teal-400 hover:text-teal-300">
+                  まずは自分で読影してみましょう（読影ヒント・所見を表示する ▼）
+                </button>
+              `}
+            </div>
+          </div>
+        `);
+      }
+
+      if (exam.labs && exam.labs.length) {
+        blocks.push(`
+          <div class="rounded-2xl border border-slate-200 overflow-hidden">
+            <div class="px-4 py-2.5 bg-slate-100 border-b border-slate-200 text-xs font-bold text-slate-700">
+              検査データ
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs sm:text-sm">
+                <thead class="bg-slate-50 text-slate-500 text-xs border-b border-slate-200">
+                  <tr>
+                    <th class="px-4 py-2.5 font-semibold">項目</th>
+                    <th class="px-4 py-2.5 font-semibold">測定値</th>
+                    <th class="px-4 py-2.5 font-semibold">基準範囲</th>
+                    <th class="px-4 py-2.5 font-semibold text-center">判定</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${exam.labs.map(l => {
+                    const flagBadge = l.flag === 'H'
+                      ? `<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 font-bold text-[11px]">H</span>`
+                      : l.flag === 'L'
+                        ? `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold text-[11px]">L</span>`
+                        : `<span class="text-slate-400 text-[11px]">—</span>`;
+                    const valCls = l.flag === 'H' ? 'text-rose-700 font-bold' : l.flag === 'L' ? 'text-amber-800 font-bold' : 'text-slate-900 font-medium';
+                    return `
+                      <tr>
+                        <td class="px-4 py-2.5 font-medium text-slate-700">${escapeHtml(l.name)}</td>
+                        <td class="px-4 py-2.5 ${valCls}">${escapeHtml(l.value)} <span class="text-xs font-normal text-slate-500">${escapeHtml(l.unit)}</span></td>
+                        <td class="px-4 py-2.5 text-xs text-slate-500">${escapeHtml(l.ref)}</td>
+                        <td class="px-4 py-2.5 text-center">${flagBadge}</td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `);
+      }
+
+      if (!blocks.length) return '';
+      return `<div class="space-y-4">${blocks.join('')}</div>`;
+    }
+
+    // =========================================================================
+    // 8. ACTIONS & EVENT BINDING
+    // =========================================================================
+    function startCase(caseId, reviewMode = false, jumpStepIdx = 0) {
+      const c = getCase(caseId);
+      if (!c) return;
+      state.activeSpecialtyId = c.specialtyId;
+      state.activeCaseId = c.id;
+      state.currentStepIdx = jumpStepIdx;
+      state.sessionAnswers = {};
+      state.revealedFindings = {};
+      state.noChoiceRevealed = {};
+      state.shuffledChoiceOrders = {};
+      state.revealedFullExplanations = {};
+      state.view = reviewMode ? 'review' : 'case';
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startNextNewCase(specialtyId = null) {
+      const pool = specialtyId ? getCasesBySpecialty(specialtyId) : CASE_DATABASE;
+      const next = pool.find(c => !state.history.solvedCases[c.id]?.everSolved);
+      if (!next) {
+        showToast('未演習の症例はすべて完了しています！', 'amber');
+        return;
+      }
+      startCase(next.id, false, 0);
+    }
+
+    function startRandomAllCase() {
+      const unseen = CASE_DATABASE.filter(c => !state.history.solvedCases[c.id]?.everSolved);
+      const pool = unseen.length > 0 ? unseen : CASE_DATABASE;
+      if (!pool.length) return;
+      const picked = pool[Math.floor(Math.random() * pool.length)];
+      const spec = getSpecialty(picked.specialtyId);
+      showToast(`全分野ランダム出題：${spec ? spec.name : ''}`, 'teal');
+      startCase(picked.id, false, 0);
+    }
+
+    function startWrongDrill(specialtyId = null) {
+      const queue = getUniqueWrongSteps(specialtyId || null);
+      if (!queue.length) {
+        showToast('間違えた問題はありません！', 'amber');
+        return;
+      }
+      state.wrongDrillQueue = queue;
+      state.wrongDrillIdx = 0;
+      state.wrongDrillAnswers = {};
+      state.noChoiceRevealed = {};
+      state.revealedFindings = {};
+      state.shuffledChoiceOrders = {};
+      state.revealedFullExplanations = {};
+      state.wrongDrillReturnView = specialtyId ? 'specialty' : 'home';
+      if (specialtyId) state.activeSpecialtyId = specialtyId;
+      state.view = 'wrong_drill';
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function finishActiveCase() {
+      const c = getCase(state.activeCaseId);
+      if (!c) return;
+      const totalSteps = c.steps.length;
+      let correctSteps = 0;
+      const stepResults = [];
+      const now = new Date().toISOString();
+
+      c.steps.forEach((step, idx) => {
+        const a = state.sessionAnswers[idx];
+        const isCorrect = Boolean(a && a.isCorrect);
+        if (isCorrect) correctSteps++;
+        stepResults.push({ stepIdx: idx, choiceIdx: a ? a.choiceIdx : -1, isCorrect });
+
+        if (!isCorrect && a) {
+          const correctChoice = step.choices.find(ch => ch.isCorrect);
+          const selectedChoice = step.choices[a.choiceIdx];
+          state.history.wrongSteps.push({
+            id: `${c.id}-${idx}-${Date.now()}`,
+            caseId: c.id,
+            specialtyId: c.specialtyId,
+            stepIdx: idx,
+            stepPhase: step.phaseTitle,
+            selectedLabel: selectedChoice ? selectedChoice.label : '',
+            correctLabel: correctChoice ? correctChoice.label : '',
+            timestamp: now
+          });
+        }
+      });
+
+      state.history.attempts.push({
+        id: `att-${Date.now()}`,
+        caseId: c.id,
+        specialtyId: c.specialtyId,
+        timestamp: now,
+        totalSteps,
+        correctSteps,
+        stepResults
+      });
+
+      const prev = state.history.solvedCases[c.id];
+      state.history.solvedCases[c.id] = {
+        everSolved: true,
+        bestCorrect: prev ? Math.max(prev.bestCorrect, correctSteps) : correctSteps,
+        totalSteps,
+        lastAttemptAt: now,
+        lastStepResults: stepResults
+      };
+
+      saveHistory(state.history);
+      const pct = Math.round((correctSteps / totalSteps) * 100);
+      showToast(`症例完了！ ${correctSteps}/${totalSteps}問正解（${pct}%）— 履歴を保存しました`, 'teal');
+
+      state.view = 'specialty';
+      state.specialtyTab = 'solved';
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function bindDynamicEvents() {
+      const root = document.getElementById('app-root');
+
+      root.querySelectorAll('[data-action]').forEach(el => {
+        el.addEventListener('click', () => {
+          const action = el.dataset.action;
+
+          if (action === 'go-home') {
+            state.view = 'home';
+            renderApp();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          } else if (action === 'quick-start') {
+            startNextNewCase(null);
+          } else if (action === 'open-specialty') {
+            state.activeSpecialtyId = el.dataset.specId;
+            state.view = 'specialty';
+            state.specialtyTab = 'solved';
+            renderApp();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          } else if (action === 'switch-home-tab') {
+            state.homeTab = el.dataset.tab;
+            renderApp();
+          } else if (action === 'switch-spec-tab') {
+            state.specialtyTab = el.dataset.tab;
+            renderApp();
+          } else if (action === 'start-new-case') {
+            startNextNewCase(el.dataset.specId);
+          } else if (action === 'review-case') {
+            startCase(el.dataset.caseId, true, 0);
+          } else if (action === 'review-case-step') {
+            startCase(el.dataset.caseId, true, Number(el.dataset.stepIdx) || 0);
+          } else if (action === 'retry-case') {
+            startCase(el.dataset.caseId, false, 0);
+          } else if (action === 'select-choice') {
+            if (state.view !== 'case') return;
+            if (state.sessionAnswers[state.currentStepIdx]) return;
+            const c = getCase(state.activeCaseId);
+            const step = c.steps[state.currentStepIdx];
+            const choiceIdx = Number(el.dataset.choiceIdx);
+            const isCorrect = Boolean(step.choices[choiceIdx]?.isCorrect);
+            state.sessionAnswers[state.currentStepIdx] = { choiceIdx, isCorrect };
+            recordAnonymousStepStat(c.id, state.currentStepIdx, isCorrect);
+            renderApp();
+          } else if (action === 'prev-step') {
+            if (state.currentStepIdx > 0) {
+              state.currentStepIdx--;
+              renderApp();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+          } else if (action === 'next-step') {
+            const c = getCase(state.activeCaseId);
+            if (c && state.currentStepIdx < c.steps.length - 1) {
+              state.currentStepIdx++;
+              renderApp();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+          } else if (action === 'jump-step') {
+            const idx = Number(el.dataset.stepIdx);
+            if (state.view === 'review' || state.sessionAnswers[idx] || idx === state.currentStepIdx) {
+              state.currentStepIdx = idx;
+              renderApp();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+          } else if (action === 'finish-case') {
+            finishActiveCase();
+          } else if (action === 'toggle-findings') {
+            state.revealedFindings[el.dataset.key] = true;
+            renderApp();
+          } else if (action === 'reveal-full-explanation') {
+            state.revealedFullExplanations[el.dataset.key] = true;
+            renderApp();
+          } else if (action === 'zoom-image') {
+            openLightbox(el.dataset.src, el.dataset.title, el.dataset.caption, el.dataset.sourceName, el.dataset.sourceUrl);
+          } else if (action === 'set-exercise-mode') {
+            state.exerciseMode = el.dataset.mode === 'no_choices' ? 'no_choices' : 'choices';
+            renderApp();
+          } else if (action === 'start-random-all') {
+            startRandomAllCase();
+          } else if (action === 'ask-reset-scope') {
+            openResetConfirmModal(el.dataset.specId || null);
+          } else if (action === 'start-wrong-drill') {
+            startWrongDrill(el.dataset.specId || null);
+          } else if (action === 'reveal-no-choice') {
+            state.noChoiceRevealed[el.dataset.key] = true;
+            renderApp();
+          } else if (action === 'self-grade') {
+            if (state.view !== 'case' || state.sessionAnswers[state.currentStepIdx]) return;
+            const c = getCase(state.activeCaseId);
+            const step = c.steps[state.currentStepIdx];
+            const isCorrect = el.dataset.correct === 'true';
+            const correctIdx = step.choices.findIndex(ch => ch.isCorrect);
+            const wrongIdx = step.choices.findIndex(ch => !ch.isCorrect);
+            state.sessionAnswers[state.currentStepIdx] = {
+              choiceIdx: isCorrect ? correctIdx : (wrongIdx >= 0 ? wrongIdx : 0),
+              isCorrect
+            };
+            recordAnonymousStepStat(c.id, state.currentStepIdx, isCorrect);
+            renderApp();
+          } else if (action === 'exit-wrong-drill') {
+            state.view = state.wrongDrillReturnView || 'home';
+            renderApp();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          } else if (action === 'drill-select-choice' || action === 'drill-self-grade') {
+            if (state.view !== 'wrong_drill' || state.wrongDrillAnswers[state.wrongDrillIdx]) return;
+            const item = state.wrongDrillQueue[state.wrongDrillIdx];
+            const c = getCase(item.caseId);
+            const step = c.steps[item.stepIdx];
+            let choiceIdx, isCorrect;
+            if (action === 'drill-select-choice') {
+              choiceIdx = Number(el.dataset.choiceIdx);
+              isCorrect = Boolean(step.choices[choiceIdx]?.isCorrect);
+            } else {
+              isCorrect = el.dataset.correct === 'true';
+              const ci = step.choices.findIndex(ch => ch.isCorrect);
+              const wi = step.choices.findIndex(ch => !ch.isCorrect);
+              choiceIdx = isCorrect ? ci : (wi >= 0 ? wi : 0);
+            }
+            state.wrongDrillAnswers[state.wrongDrillIdx] = { choiceIdx, isCorrect };
+            recordAnonymousStepStat(c.id, item.stepIdx, isCorrect);
+            if (isCorrect) {
+              state.history.wrongSteps = state.history.wrongSteps.filter(
+                w => !(w.caseId === item.caseId && w.stepIdx === item.stepIdx)
+              );
+              saveHistory(state.history);
+            }
+            renderApp();
+          } else if (action === 'drill-next') {
+            if (state.wrongDrillIdx < state.wrongDrillQueue.length - 1) {
+              state.wrongDrillIdx++;
+              renderApp();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+          } else if (action === 'finish-wrong-drill') {
+            const total = state.wrongDrillQueue.length;
+            const corr = Object.values(state.wrongDrillAnswers).filter(a => a.isCorrect).length;
+            showToast(`不正解演習完了！ ${corr}/${total}問克服しました`, 'teal');
+            state.view = state.wrongDrillReturnView || 'home';
+            renderApp();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        });
+      });
+    }
+
+    // =========================================================================
+    // 9. MODALS
+    // =========================================================================
+    function openLightbox(src, title, caption, sourceName, sourceUrl) {
+      document.getElementById('lightbox-img').src = src;
+      document.getElementById('lightbox-title').textContent = title || '医療画像 拡大表示';
+      document.getElementById('lightbox-caption').innerHTML = `
+        <span>${escapeHtml(caption || '')}（引用元：${escapeHtml(sourceName || '')}）</span>
+        ${sourceUrl && sourceUrl !== '#' ? `<a href="${sourceUrl}" target="_blank" rel="noopener noreferrer" class="text-teal-400 hover:underline">出典ページを開く ↗</a>` : ''}
+      `;
+      document.getElementById('lightbox-modal').classList.remove('hidden');
+    }
+
+    function openInfoModal(title, html) {
+      document.getElementById('info-modal-title').textContent = title;
+      document.getElementById('info-modal-body').innerHTML = html;
+      document.getElementById('info-modal').classList.remove('hidden');
+    }
+
+    function openPrivacyModal() {
+      openInfoModal('学習履歴の保存方式と法的配慮（全体公開を見据えた設計）', `
+        <div class="space-y-4">
+          <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950">
+            <div class="font-bold mb-1">採用方式：ブラウザ内保存（localStorage）</div>
+            <p class="text-xs sm:text-sm leading-relaxed">
+              ログイン不要・外部サーバー送信ゼロで、アクセスした人のブラウザ内にだけ学習履歴・正答率・誤答履歴を自動保存します。再度同じブラウザで訪れると続きから学習できます。
+            </p>
+          </div>
+          <div>
+            <h3 class="font-bold text-slate-900 mb-1.5">なぜ簡単で法的に安全なのか？</h3>
+            <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-slate-700">
+              <li><strong>個人情報保護法（APPI）の負担を最小化：</strong>運営側のサーバーに氏名・メール・学習履歴を一切収集しないため、個人情報の管理や漏洩リスクを避けられます。</li>
+              <li><strong>Cookie規制・外部送信規律の対象外：</strong>第三者トラッキングや外部送信を行わず、純粋に本人の学習記録のためだけに端末内保存を使用します。</li>
+              <li><strong>画像の引用と著作権配慮：</strong>医療画像はAI生成ではなく、ガイドラインや医学系教育サイトの公式画像を適切に引用し、すべての画像に出典元とリンクを明記する設計としています。</li>
+            </ul>
+          </div>
+        </div>
+      `);
+    }
+
+    function openResetConfirmModal(specId) {
+      const spec = specId ? getSpecialty(specId) : null;
+      const titleText = spec ? `「${spec.name}」の演習状況リセット` : '全分野の演習状況リセット';
+      const bodyText = spec
+        ? `「${spec.name}」の演習済み症例・正答率・過去の演習履歴・間違えた問題をすべてリセットします。他の分野の記録はそのまま残ります。`
+        : '全分野の演習済み症例・正答率・過去の演習履歴・間違えた問題をすべてリセットします。この操作は元に戻せません。';
+
+      openInfoModal(titleText, `
+        <div class="space-y-4">
+          <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 text-xs sm:text-sm leading-relaxed">
+            ${escapeHtml(bodyText)}
+          </div>
+          <div class="flex items-center justify-end gap-2.5 pt-2">
+            <button type="button" id="scope-reset-cancel" class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-xs sm:text-sm font-semibold text-slate-700">
+              キャンセル
+            </button>
+            <button type="button" id="scope-reset-confirm" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-xs sm:text-sm font-bold text-white shadow-sm">
+              ${spec ? `${escapeHtml(spec.name)}をリセットする` : '全分野をリセットする'}
+            </button>
+          </div>
+        </div>
+      `);
+
+      document.getElementById('scope-reset-cancel').addEventListener('click', () => {
+        document.getElementById('info-modal').classList.add('hidden');
+      });
+
+      document.getElementById('scope-reset-confirm').addEventListener('click', () => {
+        if (spec) {
+          const specCaseIds = new Set(getCasesBySpecialty(spec.id).map(c => c.id));
+          state.history.attempts = state.history.attempts.filter(a => a.specialtyId !== spec.id);
+          state.history.wrongSteps = state.history.wrongSteps.filter(w => w.specialtyId !== spec.id);
+          Object.keys(state.history.solvedCases).forEach(cid => {
+            if (specCaseIds.has(cid)) delete state.history.solvedCases[cid];
+          });
+          saveHistory(state.history);
+          document.getElementById('info-modal').classList.add('hidden');
+          renderApp();
+          showToast(`「${spec.name}」の演習状況をリセットしました`, 'amber');
+        } else {
+          state.history = createEmptyHistory();
+          saveHistory(state.history);
+          document.getElementById('info-modal').classList.add('hidden');
+          state.view = 'home';
+          renderApp();
+          showToast('全分野の演習状況をリセットしました', 'amber');
+        }
+      });
+    }
+
+    function openBackupModal() {
+      openInfoModal('学習履歴の保存・復元・初期化', `
+        <div class="space-y-5">
+          <p class="text-xs sm:text-sm text-slate-600">
+            学習履歴は現在お使いのブラウザ内に保存されています。別のPCやスマホに引き継ぎたい場合は、JSONファイルとして書き出し・読み込みができます。
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button type="button" id="modal-export-btn" class="px-4 py-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold transition-colors">
+              学習履歴をJSONで保存
+            </button>
+            <label class="px-4 py-3 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-800 text-sm font-semibold text-center cursor-pointer transition-colors">
+              JSONから履歴を復元
+              <input type="file" id="modal-import-input" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+          <div class="pt-4 border-t border-slate-200">
+            <div class="text-xs font-bold text-rose-700 mb-2">履歴の初期化（リセット）</div>
+            <div id="reset-confirm-area">
+              <button type="button" id="modal-reset-ask-btn" class="px-4 py-2 rounded-xl border border-rose-300 text-rose-700 hover:bg-rose-50 text-xs font-semibold">
+                すべての学習履歴を初期化する
+              </button>
+            </div>
+          </div>
+        </div>
+      `);
+
+      document.getElementById('modal-export-btn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state.history, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `clinical-training_history_${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('学習履歴ファイルを書き出しました');
+      });
+
+      document.getElementById('modal-import-input').addEventListener('change', (ev) => {
+        const file = ev.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (!parsed || !Array.isArray(parsed.attempts) || typeof parsed.solvedCases !== 'object') {
+              showToast('形式が正しくないJSONファイルです', 'rose');
+              return;
+            }
+            state.history = {
+              version: 1,
+              attempts: parsed.attempts,
+              solvedCases: parsed.solvedCases,
+              wrongSteps: Array.isArray(parsed.wrongSteps) ? parsed.wrongSteps : []
+            };
+            saveHistory(state.history);
+            document.getElementById('info-modal').classList.add('hidden');
+            renderApp();
+            showToast('学習履歴を復元しました');
+          } catch (err) {
+            showToast('ファイルの読み込みに失敗しました', 'rose');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('modal-reset-ask-btn').addEventListener('click', () => {
+        const area = document.getElementById('reset-confirm-area');
+        area.innerHTML = `
+          <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-rose-800">本当にすべての演習履歴・正答率を削除しますか？</span>
+            <div class="flex gap-2">
+              <button type="button" id="modal-reset-cancel" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-slate-700">キャンセル</button>
+              <button type="button" id="modal-reset-confirm" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-xs font-semibold text-white">削除を実行</button>
+            </div>
+          </div>
+        `;
+        document.getElementById('modal-reset-cancel').addEventListener('click', () => openBackupModal());
+        document.getElementById('modal-reset-confirm').addEventListener('click', () => {
+          state.history = createEmptyHistory();
+          saveHistory(state.history);
+          document.getElementById('info-modal').classList.add('hidden');
+          state.view = 'home';
+          renderApp();
+          showToast('学習履歴を初期化しました', 'amber');
+        });
+      });
+    }
+
+    document.getElementById('nav-home-btn').addEventListener('click', () => {
+      state.view = 'home';
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    document.getElementById('btn-open-privacy').addEventListener('click', openPrivacyModal);
+    document.getElementById('btn-open-backup').addEventListener('click', openBackupModal);
+    document.getElementById('info-modal-close').addEventListener('click', () => {
+      document.getElementById('info-modal').classList.add('hidden');
+    });
+    document.getElementById('info-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'info-modal') document.getElementById('info-modal').classList.add('hidden');
+    });
+    document.getElementById('lightbox-close').addEventListener('click', () => {
+      document.getElementById('lightbox-modal').classList.add('hidden');
+    });
+    document.getElementById('lightbox-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'lightbox-modal') document.getElementById('lightbox-modal').classList.add('hidden');
+    });
+
+    
+    async function initCliniStep() {
+      const root = document.getElementById('app-root');
+      root.innerHTML = `
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-10 text-center space-y-3 my-8">
+          <div class="inline-block w-8 h-8 border-4 border-teal-600 border-t-transparent rounded-full animate-spin"></div>
+          <div class="text-sm font-semibold text-slate-700">症例データを読み込んでいます...</div>
+        </div>
+      `;
+      try {
+        const [spRes, csRes] = await Promise.all([
+          fetch('./data/specialties.json'),
+          fetch('./data/cases.json')
+        ]);
+        if (!spRes.ok || !csRes.ok) throw new Error('HTTP ' + spRes.status + '/' + csRes.status);
+        SPECIALTIES = await spRes.json();
+        CASE_DATABASE = await csRes.json();
+        renderApp();
+      } catch (err) {
+        root.innerHTML = `
+          <div class="bg-rose-50 rounded-3xl border border-rose-200 p-8 text-center space-y-3 my-8">
+            <div class="text-base font-bold text-rose-800">症例データの読み込みに失敗しました</div>
+            <p class="text-xs sm:text-sm text-rose-700">Cloudflare Pages 等のWebサーバー経由でアクセスしてください（ローカルの file:// 直開きではブラウザの制限により読み込めません）。</p>
+            <div class="text-xs font-mono text-rose-500">${String(err)}</div>
+          </div>
+        `;
+      }
+    }
+
+    initCliniStep();
+
+  </script>
+</body>
+</html>
